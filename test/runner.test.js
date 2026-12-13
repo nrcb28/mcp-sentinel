@@ -7,3 +7,5 @@ import './mcp-client.test.js';
 import './new-rules.test.js';
 import './rules.test.js';
 import './scanner.test.js';
+
+import './redaction.test.js';
