@@ -10,7 +10,7 @@ const SECRET_SIGNATURES = [
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
 ];
 
-const PRIVATE_KEY_PATTERN = /-----BEGIN (?:RSA|EC|DSA|OPENSSH) PRIVATE KEY-----[\s\S]*?-----END (?:RSA|EC|DSA|OPENSSH) PRIVATE KEY-----/g;
+const PRIVATE_KEY_PATTERN = /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----[\s\S]*?-----END (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED) )?PRIVATE KEY-----/g;
 const URI_PASSWORD_PATTERN = /(\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s/@]+:)[^\s/@]+(@)/gi;
 const INLINE_CREDENTIAL_PATTERN = /(\b(?:password|passwd|secret|token|api[_-]?key)\s*[=:]\s*)[^\s,;&]+/gi;
 const SENSITIVE_KEY_PATTERN = /(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|credential|auth)/i;
@@ -42,7 +42,7 @@ export function redactSensitiveConfig(config, depth = 0) {
   const result = Object.create(null);
   for (const [key, value] of Object.entries(config)) {
     if (typeof value === 'string') {
-      if (SENSITIVE_KEY_PATTERN.test(key) && !value.startsWith('${')) {
+      if (SENSITIVE_KEY_PATTERN.test(key) && !/^\$\{[A-Za-z_][A-Za-z0-9_]*\}$/.test(value)) {
         result[key] = '[REDACTED]';
       } else {
         result[key] = redactString(value);
